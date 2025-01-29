@@ -1,4 +1,4 @@
-# Documentación del Proyecto Integrador
+# Analisis de Ventas
 
 ![AgropecuariaBCO1](https://github.com/user-attachments/assets/4dcce597-7243-4f55-a467-ae238028ff56)
 
@@ -22,7 +22,7 @@ Este proyecto busca demostrar competencias en manejo de datos, modelado relacion
 ## 2. Metodología: Guia paso a paso
 
 ### Paso 1: Extracción de Datos
-Los datos fueron obtenidos de una base real y anonimizados mediante un script en Python usando la librería `itertools`.
+Los datos fueron obtenidos de una base real y anonimizados usando alias generados mediante un script en Python usando la librería `itertools`.
 
 ```python
 import itertools
@@ -314,11 +314,14 @@ ADD FOREIGN KEY (id_descuento) REFERENCES descuentos(id_dcto),
 ADD FOREIGN KEY (id_descuento) REFERENCES descuentos(id_dcto);
 ```
 
-Creación de Modelo tipo estrella:
+Creación de modelo tipo estrella:
 
 ![ModeloERR](https://github.com/user-attachments/assets/b06d3889-2f43-40d8-a893-1b405ae731f6)
 
 ### Paso 4: Análisis Exploratorio con SQL
+
+📌 **Archivo SQL:** [`Analisis_Exploratorio.sql`](https://github.com/ClaudiaSofiaChavez/Proyecto_Integrador_Unicorn/blob/10e71b56d4f35caddf44fc883be6b6cba7f7d2ce/SQL/Analisis_exploratorio.sql)
+
 Se realizaron consultas clave para sondear los datos y posibles caminos de analisis, por ejemplo:
 
 ```sql
@@ -404,7 +407,7 @@ SELECT
 FROM compras_clientes
 WHERE dias_compra > 1;
 ```
-📌 **Archivo SQL:** [`Analisis_Exploratorio.sql`](https://github.com/ClaudiaSofiaChavez/Proyecto_Integrador_Unicorn/blob/10e71b56d4f35caddf44fc883be6b6cba7f7d2ce/SQL/Analisis_exploratorio.sql)
+
 
 
 ### Paso 5: Conexión de MySQL a Power BI
@@ -433,7 +436,7 @@ Para integrar los datos en Power BI, se utilizó el conector MySQL.
 
 - Creación de tabla calendario usando DAX:
 
-```python
+```DAX
 Calendario = 
 ADDCOLUMNS(
     CALENDAR(
@@ -456,7 +459,7 @@ ADDCOLUMNS(
 - Se crearon 42 medidas usando DAX, ejemplo de algunas por tipo:
 
 `01 Elementales`
-```python
+```DAX
 Ventas_bruto = SUM(ventas[facturado_bruto_MXN])
 
 Cantidad_clientes = COUNTROWS(VALUES(ventas[id_cliente]))
@@ -465,16 +468,16 @@ Total_Dcto = SUM(ventas[descuento_MXN])
 ```
 
 `02 Indicadores`
-```python
+```DAX
 Tasa_Recompra_Mes = 
 DIVIDE(
     COUNTROWS(
         FILTER(
-            VALUES(cliente[id_cliente]),            ## Lista unica de clientes
+            VALUES(cliente[id_cliente]),            -- Lista unica de clientes
             CALCULATE(
                 COUNT(ventas[ticket_num]),
                 DATESMTD(ventas[fecha_Venta])
-            ) > 1                                   ## Clientes con mas de una compra por mes
+            ) > 1                                   -- Clientes con mas de una compra por mes
         )
     ),
     COUNTROWS(
@@ -483,7 +486,7 @@ DIVIDE(
             CALCULATE(
                 COUNT(ventas[ticket_num]),
                 DATESMTD(ventas[fecha_Venta])
-            ) >= 1                                  ## Todos los clientes
+            ) >= 1                                  -- Todos los clientes
         )
     )
 )
@@ -491,7 +494,7 @@ DIVIDE(
 ```
 
 `03 Periodo Anterior`
-```python
+```DAX
 Ventas_mes_anterior_neto = 
 CALCULATE(
     [Ventas_neto],
@@ -506,7 +509,7 @@ CALCULATE(
 ```
 
 `04 Acumulados`
-```python
+```DAX
 YTD_kg = 
 CALCULATE(
     [Ventas_kg],
@@ -521,7 +524,7 @@ CALCULATE(
 ```
 
 `05 Diferencia Porcentual`
-```python
+```DAX
 % Dif_Ventas_sem_bruto = 
 DIVIDE(
     [Ventas_bruto] - [Ventas_sem_anterior_bruto], 
@@ -548,7 +551,7 @@ RETURN
 ```
 
 `06 Proyeccion`
-```python
+```DAX
 Proyeccion_porcentual = 
 [Ventas_neto]*([Valor Incremento %]+1)
 
@@ -557,7 +560,7 @@ Dif_Proyeccion%-Neto =
 ```
 
 `07 Otros`
-```python
+```DAX
 Cantidad_facturas = DISTINCTCOUNT(ventas[ticket_num])
 
 % SKUs no vendidos = [SKUs no vendidos]/[Cantidad SKUs en catalogo]
@@ -590,4 +593,4 @@ Cantidad_facturas = DISTINCTCOUNT(ventas[ticket_num])
     - `Presentacion_PPTSlides.pptx` - Presentacion PPT para la exposición del proyecto.
     - `Raw data ventas.csv` - Datos en crudo.
 
-📌 **Repositorio en GitHub:** [Accede aquí](https://github.com/ClaudiSofiaChavez/Proyecto_Integrador_Unicorn/)
+📌 **Repositorio en GitHub:** [Accede aquí](https://github.com/ClaudiaSofiaChavez/Proyecto_Integrador_Unicorn)
