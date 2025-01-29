@@ -428,7 +428,7 @@ Para integrar los datos en Power BI, se utilizó el conector MySQL.
 ![ModeloPBI](https://github.com/user-attachments/assets/3d3e3697-640e-4ed5-b185-fd1253435c9b)
 
 
-### 2.7. Creación de Tabla Calendario y Medidas en DAX
+### Paso 7: Creación de Tabla Calendario y Medidas en DAX
 📌 **Archivo Power BI:** [`Agropecuaria_Unicorn_dashboard.pbix`](#)
 
 - Creación de tabla calendario usando DAX:
@@ -466,15 +466,6 @@ Total_Dcto = SUM(ventas[descuento_MXN])
 
 `02 Indicadores`
 ```python
-ticket_promedio = 
-    SUMX(
-        VALUES(ventas[ticket_num]), 
-        CALCULATE([Ventas_bruto])
-    )
-    /
-    DISTINCTCOUNT(ventas[ticket_num])
-
-
 Tasa_Recompra_Mes = 
 DIVIDE(
     COUNTROWS(
