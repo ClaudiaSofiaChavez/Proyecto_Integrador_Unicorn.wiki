@@ -1,6 +1,8 @@
-# Documentación del Proyecto Integrador - Agropecuaria Unicorn
+# Documentación del Proyecto Integrador
 
 ![AgropecuariaBCO1](https://github.com/user-attachments/assets/4dcce597-7243-4f55-a467-ae238028ff56)
+
+***
 
 ## Introducción
 
@@ -312,8 +314,13 @@ ADD FOREIGN KEY (id_descuento) REFERENCES descuentos(id_dcto),
 ADD FOREIGN KEY (id_descuento) REFERENCES descuentos(id_dcto);
 ```
 
+Creación de Modelo tipo estrella:
+
+![ModeloERR](https://github.com/user-attachments/assets/b06d3889-2f43-40d8-a893-1b405ae731f6)
+
 ### Paso 4: Análisis Exploratorio con SQL
-Se realizaron consultas clave para obtener información valiosa, algunos ejemplos a continuación:
+Se realizaron consultas clave para sondear los datos y posibles caminos de analisis, por ejemplo:
+
 ```sql
 -- Ventas por ciudad
 SELECT 
@@ -397,34 +404,181 @@ SELECT
 FROM compras_clientes
 WHERE dias_compra > 1;
 ```
+📌 **Archivo SQL:** [`Analisis_Exploratorio.sql`](https://github.com/ClaudiaSofiaChavez/Proyecto_Integrador_Unicorn/blob/10e71b56d4f35caddf44fc883be6b6cba7f7d2ce/SQL/Analisis_exploratorio.sql)
 
-
-📌 **Archivo SQL:** [`Analisis_Exploratorio.sql`](#)
 
 ### Paso 5: Conexión de MySQL a Power BI
 Para integrar los datos en Power BI, se utilizó el conector MySQL.
 
-📌 **Configuración:**
+🔧 **Configuración:**
 - Fuente de datos: MySQL Server
 - Modo de importación: DirectQuery
+- Ingreso de servidor, base de datos y credenciales.
 
-### 2.6. Modelado en Power BI
+![Conexion](https://github.com/user-attachments/assets/123f5566-b863-478c-a31f-3b1dec7cf925)
+
+
+### Paso 6. Modelado en Power BI
+- Optimización de modelos de datos, manteniendo la minima cantidad de pasos para mantener el modelo liviano.
+
+![PowerQuery](https://github.com/user-attachments/assets/ab3c0aed-8bdf-4ac7-ae8b-c4a632c87a45)
+
 - Creación de relaciones entre tablas.
-- Optimización de modelos de datos.
 
-### 2.7. Creación de Medidas en DAX
+![ModeloPBI](https://github.com/user-attachments/assets/3d3e3697-640e-4ed5-b185-fd1253435c9b)
+
+
+### 2.7. Creación de Tabla Calendario y Medidas en DAX
 📌 **Archivo Power BI:** [`Agropecuaria_Unicorn_dashboard.pbix`](#)
 
-Ejemplo de medidas en DAX:
-```DAX
-Ventas_Brutas = SUM(Ventas[total])
-Ventas_Netas = SUM(Ventas[total]) - SUM(Ventas[descuento])
-Clientes_Activos = DISTINCTCOUNT(Ventas[id_cliente])
+- Creación de tabla calendario usando DAX:
+
+```python
+Calendario = 
+ADDCOLUMNS(
+    CALENDAR(
+        DATE(YEAR(MIN(ventas[fecha_Venta])), 1, 1), 
+        DATE(YEAR(MAX(ventas[fecha_Venta])), 12, 31)
+    ),
+    "Año", YEAR([Date]),
+    "Trimestre", "Q" & QUARTER([Date]),
+    "Semestre", ROUNDUP(MONTH([Date]) / 6, 0),
+    "Mes", FORMAT([Date], "MMMM"),
+    "MesNum", MONTH([Date]),
+    "Semana", WEEKNUM([Date], 11),
+    "Dia", DAY([Date]),
+    "DiaSemana", FORMAT([Date], "DDDD"),
+    "MesOffset", (YEAR([Date]) - YEAR(TODAY())) * 12 + (MONTH([Date]) - MONTH(TODAY())),
+    "SemOffset", (YEAR([Date]) - YEAR(TODAY())) * 53 + (WEEKNUM([Date], 11) - WEEKNUM(TODAY(), 11))
+)
 ```
 
-### 2.8. Diseño del Dashboard en Power BI
+- Se crearon 42 medidas usando DAX, ejemplo de algunas por tipo:
+
+`01 Elementales`
+```python
+Ventas_bruto = SUM(ventas[facturado_bruto_MXN])
+
+Cantidad_clientes = COUNTROWS(VALUES(ventas[id_cliente]))
+
+Total_Dcto = SUM(ventas[descuento_MXN])
+```
+
+`02 Indicadores`
+```python
+ticket_promedio = 
+    SUMX(
+        VALUES(ventas[ticket_num]), 
+        CALCULATE([Ventas_bruto])
+    )
+    /
+    DISTINCTCOUNT(ventas[ticket_num])
+
+
+Tasa_Recompra_Mes = 
+DIVIDE(
+    COUNTROWS(
+        FILTER(
+            VALUES(cliente[id_cliente]),            ## Lista unica de clientes
+            CALCULATE(
+                COUNT(ventas[ticket_num]),
+                DATESMTD(ventas[fecha_Venta])
+            ) > 1                                   ## Clientes con mas de una compra por mes
+        )
+    ),
+    COUNTROWS(
+        FILTER(
+            VALUES(cliente[id_cliente]),
+            CALCULATE(
+                COUNT(ventas[ticket_num]),
+                DATESMTD(ventas[fecha_Venta])
+            ) >= 1                                  ## Todos los clientes
+        )
+    )
+)
+
+```
+
+`03 Periodo Anterior`
+```python
+Ventas_mes_anterior_neto = 
+CALCULATE(
+    [Ventas_neto],
+    DATEADD(Calendario[Date], -1,MONTH)
+)
+
+Ventas_sem_anterior_bruto = 
+CALCULATE(
+    [Ventas_bruto],
+    Calendario[Semana] = MAX(Calendario[Semana]) - 1
+)
+```
+
+`04 Acumulados`
+```python
+YTD_kg = 
+CALCULATE(
+    [Ventas_kg],
+    DATESYTD(Calendario[Date])
+)
+
+YTD_neto = 
+CALCULATE(
+    [Ventas_neto],
+    DATESYTD(Calendario[Date])
+)
+```
+
+`05 Diferencia Porcentual`
+```python
+% Dif_Ventas_sem_bruto = 
+DIVIDE(
+    [Ventas_bruto] - [Ventas_sem_anterior_bruto], 
+    [Ventas_sem_anterior_bruto], 
+    0
+)
+
+% Dif_Dcto_sem = 
+DIVIDE(
+    [Total_Dcto] - [Dcto_sem_anterior], 
+    [Dcto_sem_anterior], 
+    0
+)
+
+% Dif_Ventas_mes_kg KPI_CIRCLE = 
+VAR GreenCircle = UNICHAR(128994)
+VAR RedCircle = UNICHAR(128992)
+RETURN
+    IF([% Dif_Ventas_mes_kg] <= 0, RedCircle & " " & ROUND([% Dif_Ventas_mes_kg]*100,2)&"%",
+        IF([% Dif_Ventas_mes_kg] > 0, GreenCircle & " " & ROUND([% Dif_Ventas_mes_kg]*100,2)&"%",
+        BLANK()
+        )
+    )
+```
+
+`06 Proyeccion`
+```python
+Proyeccion_porcentual = 
+[Ventas_neto]*([Valor Incremento %]+1)
+
+Dif_Proyeccion%-Neto = 
+[Proyeccion_porcentual]-[Ventas_neto]
+```
+
+`07 Otros`
+```python
+Cantidad_facturas = DISTINCTCOUNT(ventas[ticket_num])
+
+% SKUs no vendidos = [SKUs no vendidos]/[Cantidad SKUs en catalogo]
+```
+
+### Paso 8: Diseño del Dashboard en Power BI
+📌 **Archivo Power BI:** [`Agropecuaria_Unicorn_dashboard.pbix`](#)
+
 - Implementación de visualizaciones para tendencias de ventas y KPI.
 - Aplicación de principios UI/UX.
+
+![Dashboardpreview](https://github.com/user-attachments/assets/031c69c8-e530-4ccf-8aa2-52f8d21af24f)
 
 ---
 
