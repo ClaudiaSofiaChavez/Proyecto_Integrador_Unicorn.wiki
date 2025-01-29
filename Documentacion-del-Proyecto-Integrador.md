@@ -456,7 +456,7 @@ ADDCOLUMNS(
 )
 ```
 
-- Se crearon *42 medidas* usando DAX, a continuación un ejemplo de algunas medidas por tipo:
+- Se crearon **42 medidas** usando DAX, a continuación un ejemplo de algunas medidas por tipo:
 
 `01 Elementales`
 ```DAX
