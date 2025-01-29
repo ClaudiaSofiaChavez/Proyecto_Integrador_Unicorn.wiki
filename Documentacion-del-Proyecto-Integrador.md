@@ -32,7 +32,8 @@ import csv
 def read_names_from_csv(filename):
     names = []
     try:
-        with open(filename, mode='r', encoding='ISO-8859-1') as file:  # Cambio de encoding para que lea caracteres latinos
+                 # Cambio de encoding para que lea caracteres latinos
+        with open(filename, mode='r', encoding='ISO-8859-1') as file:  
             reader = csv.reader(file)
             for row in reader:
                 # Asumo que cada registro tiene un solo nombre
