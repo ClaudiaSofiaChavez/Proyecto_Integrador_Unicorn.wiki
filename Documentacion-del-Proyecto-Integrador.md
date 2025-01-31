@@ -457,7 +457,7 @@ ADDCOLUMNS(
 )
 ```
 
-- Se crearon **42 medidas** usando DAX, a continuación un ejemplo de algunas medidas por tipo:
+- Se crearon **44 medidas** usando DAX, a continuación un ejemplo de algunas medidas por tipo:
 
 `01 Elementales`
 ```DAX
@@ -492,6 +492,29 @@ DIVIDE(
     )
 )
 
+
+Ratio Volumen-Vendedor = 
+DIVIDE(
+    -- Total de kilos divido por el número de vendedores activos con ventas mayores a 0 
+    SUM(ventas[kilos]) / 
+    CALCULATE(   
+        DISTINCTCOUNT(ventas[id_vendedor]), 
+        FILTER(ventas, ventas[facturado_bruto_MXN] > 0)
+    ),
+    -- Volumen por vendedor por fila, luego lo sumamos.
+    CALCULATE(    
+        SUMX(
+            ventas, 
+            ventas[kilos] / 
+            CALCULATE(
+                DISTINCTCOUNT(ventas[id_vendedor]), 
+                FILTER(ventas, ventas[facturado_bruto_MXN] > 0)
+            )
+        ),
+        ALL(ventas)
+    ),
+    0
+)
 ```
 
 `03 Periodo Anterior`
