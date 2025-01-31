@@ -491,8 +491,9 @@ DIVIDE(
         )
     )
 )
+```
 
-
+```dax
 Ratio Volumen-Vendedor = 
 DIVIDE(
     -- Total de kilos divido por el número de vendedores activos con ventas mayores a 0 
