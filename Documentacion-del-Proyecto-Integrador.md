@@ -433,7 +433,7 @@ Para integrar los datos en Power BI, se utilizó el conector MySQL.
 
 
 ### Paso 7: Creación de Tabla Calendario y Medidas en DAX
-📌 **Archivo Power BI:** [`Agropecuaria_Unicorn_dashboard.pbix`](#)
+📌 **Archivo Power BI:** [`Agropecuaria_Unicorn_dashboard.pbix`](https://github.com/ClaudiaSofiaChavez/Proyecto_Integrador_Unicorn/blob/a8a2a0150505c9741e1efc9594a8b085dfdcd1d8/Power%20BI/Agropecuria_Unicorn_dashboard.pbix)
 
 - Creación de tabla calendario usando DAX:
 
@@ -592,7 +592,7 @@ Cantidad_facturas = DISTINCTCOUNT(ventas[ticket_num])
 ```
 
 ### Paso 8: Diseño del Dashboard en Power BI
-📌 **Archivo Power BI:** [`Agropecuaria_Unicorn_dashboard.pbix`](#)
+📌 **Archivo Power BI:** [`Agropecuaria_Unicorn_dashboard.pbix`](https://github.com/ClaudiaSofiaChavez/Proyecto_Integrador_Unicorn/blob/a8a2a0150505c9741e1efc9594a8b085dfdcd1d8/Power%20BI/Agropecuria_Unicorn_dashboard.pbix)
 
 - Implementación de visualizaciones para tendencias de ventas y KPI.
 - Aplicación de principios UI/UX.
